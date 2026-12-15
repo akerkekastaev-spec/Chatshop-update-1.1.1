@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatShop</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f6fb;color:#202235}
+header{background:white;padding:15px;position:sticky;top:0;box-shadow:0 2px 12px #0001}
+nav,main{max-width:1050px;margin:auto}nav{display:flex;align-items:center;gap:12px}.logo{font-size:24px;font-weight:bold;color:#6657e8;white-space:nowrap}
+input{flex:1;min-width:50px;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+button{border:0;border-radius:10px;background:#6657e8;color:white;padding:11px 14px;font-weight:bold;cursor:pointer}
+.hero{max-width:1050px;margin:24px auto;padding:28px;border-radius:18px;background:linear-gradient(120deg,#6657e8,#a17be8);color:white}
+.hero h1{margin:0 0 8px;font-size:36px}main{padding:0 15px 35px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:16px}
+.card{background:white;padding:14px;border-radius:16px;box-shadow:0 4px 16px #0001}.pic{height:135px;background:#f0efff;border-radius:12px;display:grid;place-items:center;font-size:65px}
+.price{font-size:19px;font-weight:bold;margin:12px 0}.card button{width:100%}
+.overlay{display:none;position:fixed;inset:0;background:#0007;justify-content:flex-end}.panel{background:white;width:min(420px,100%);height:100%;padding:20px;overflow:auto}
+.line{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee;gap:10px}.muted{color:#73778a;font-size:13px}.total{font-size:20px;font-weight:bold;display:flex;justify-content:space-between;margin:20px 0}
+@media(max-width:500px){.hero{margin:15px;padding:22px}.hero h1{font-size:28px}.logo{font-size:20px}}
+</style></head><body>
+<header><nav><div class="logo">🛍️ ChatShop</div><input id="search" placeholder="Search products..."><button onclick="showCart()">🛒 Cart <span id="count">0</span></button></nav></header>
+<section class="hero"><h1>Welcome to ChatShop!</h1><p>Find something fun. Add it to your cart and explore.</p></section>
+<main><h2>Featured products</h2><section class="grid" id="products"></section>
+<p class="muted">Demo store: checkout is simulated. No real orders or payments are made.</p></main>
+<div class="overlay" id="overlay" onclick="if(event.target===this)hideCart()"><aside class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>Your cart 🛒</h2><button onclick="hideCart()">Close</button></div>
+<div id="items"></div><div class="total"><span>Total</span><span id="total">₸0</span></div><button style="width:100%" onclick="checkout()">Demo checkout</button><p id="message" class="muted"></p>
+</aside></div>
+<script>
+const products=[
+{id:1,name:"Cozy Hoodie",price:8500,emoji:"🧥",desc:"A comfy everyday hoodie"},
+{id:2,name:"Wireless Headphones",price:12000,emoji:"🎧",desc:"Listen to your favourite sounds"},
+{id:3,name:"Cute Backpack",price:6900,emoji:"🎒",desc:"Ready for school or trips"},
+{id:4,name:"Smart Watch",price:15500,emoji:"⌚",desc:"A fun everyday gadget"},
+{id:5,name:"Sports Sneakers",price:11000,emoji:"👟",desc:"For everyday adventures"},
+{id:6,name:"Desk Lamp",price:4200,emoji:"💡",desc:"Brighten up your desk"},
+{id:7,name:"Black & Blue Gaming Headset",price:15500,emoji:"🎧",desc:"Black and blue gaming headset with microphone"}
+];
+let cart={};const money=n=>"₸"+n.toLocaleString("en-US");
+function draw(){let q=document.getElementById("search").value.toLowerCase();let a=products.filter(p=>(p.name+" "+p.desc).toLowerCase().includes(q));
+document.getElementById("products").innerHTML=a.map(p=>`<article class="card"><div class="pic">${p.emoji}</div><h3>${p.name}</h3><div class="muted">${p.desc}</div><div class="price">${money(p.price)}</div><button onclick="add(${p.id})">Add to cart</button></article>`).join("")||"<p>No products found.</p>";}
+function add(id){cart[id]=(cart[id]||0)+1;drawCart()}
+function change(id,n){cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];drawCart()}
+function drawCart(){let entries=Object.entries(cart);document.getElementById("count").textContent=entries.reduce((s,[i,n])=>s+n,0);
+document.getElementById("items").innerHTML=entries.length?entries.map(([id,n])=>{let p=products.find(x=>x.id==id);return `<div class="line"><div><b>${p.emoji} ${p.name}</b><div class="muted">${money(p.price)} each</div></div><div><button onclick="change(${id},-1)">−</button> ${n} <button onclick="change(${id},1)">+</button></div></div>`}).join(""):'<p class="muted">Your cart is empty.</p>';
+document.getElementById("total").textContent=money(entries.reduce((s,[id,n])=>s+products.find(p=>p.id==id).price*n,0));}
+function showCart(){document.getElementById("overlay").style.display="flex";drawCart()}function hideCart(){document.getElementById("overlay").style.display="none"}
+function checkout(){document.getElementById("message").textContent=Object.keys(cart).length?"Demo checkout complete — no payment was taken.":"Your cart is empty.";if(Object.keys(cart).length){cart={};drawCart()}}
+document.getElementById("search").addEventListener("input",draw);draw();drawCart();
+</script></body></html>
